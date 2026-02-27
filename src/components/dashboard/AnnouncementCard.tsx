@@ -3,12 +3,15 @@ import { Comunicado } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 
-const AnnouncementCard = ({ comunicado }: { comunicado: Comunicado }) => {
+const AnnouncementCard = ({ comunicado, onClick }: { comunicado: Comunicado; onClick?: () => void }) => {
   return (
-    <div className={cn(
-      "p-4 rounded-xl border bg-card shadow-card animate-fade-in transition-all hover:shadow-elevated",
-      comunicado.fixado && "border-primary/20 bg-primary/[0.02]"
-    )}>
+    <div
+      className={cn(
+        "p-4 rounded-xl border bg-card shadow-card animate-fade-in transition-all hover:shadow-elevated cursor-pointer",
+        comunicado.fixado && "border-primary/20 bg-primary/[0.02]"
+      )}
+      onClick={onClick}
+    >
       <div className="flex items-start gap-3">
         {comunicado.fixado && (
           <Pin className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
