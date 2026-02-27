@@ -13,6 +13,7 @@ import Agenda from "@/pages/Agenda";
 import Chat from "@/pages/Chat";
 import Equipe from "@/pages/Equipe";
 import Configuracoes from "@/pages/Configuracoes";
+import Usuarios from "@/pages/Usuarios";
 import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -43,6 +44,7 @@ const AppRoutes = () => {
         <Route path="/chat" element={<Chat />} />
         <Route path="/equipe" element={<Equipe />} />
         <Route path="/configuracoes" element={<Configuracoes />} />
+        <Route path="/usuarios" element={<Usuarios />} />
       </Route>
       <Route path="*" element={<NotFound />} />
     </Routes>
