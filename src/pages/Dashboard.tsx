@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { mockComunicados, mockChamados, mockUsers, mockEventos, Comunicado } from "@/lib/mock-data";
+import { useQuery } from "@tanstack/react-query";
+import { getChamados } from "@/lib/api/chamados";
 import StatCard from "@/components/dashboard/StatCard";
 import AnnouncementCard from "@/components/dashboard/AnnouncementCard";
 import TicketRow from "@/components/dashboard/TicketRow";
@@ -11,9 +13,13 @@ import { Badge } from "@/components/ui/badge";
 const Dashboard = () => {
   const { user } = useAuth();
   const [selected, setSelected] = useState<Comunicado | null>(null);
+  const { data: chamados = mockChamados } = useQuery({
+    queryKey: ["chamados"],
+    queryFn: getChamados,
+  });
   const month = "02";
   const aniversariantes = mockUsers.filter(u => u.aniversario.startsWith(month));
-  const chamadosAbertos = mockChamados.filter(c => c.status !== "resolvido").length;
+  const chamadosAbertos = chamados.filter(c => c.status !== "resolvido").length;
 
   return (
     <div className="space-y-8">
@@ -27,7 +33,7 @@ const Dashboard = () => {
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard title="Chamados Abertos" value={chamadosAbertos} icon={Ticket} variant="primary" trend={`${mockChamados.length} no total`} />
+        <StatCard title="Chamados Abertos" value={chamadosAbertos} icon={Ticket} variant="primary" trend={`${chamados.length} no total`} />
         <StatCard title="Comunicados" value={mockComunicados.length} icon={Megaphone} variant="accent" />
         <StatCard title="Colaboradores" value={mockUsers.length} icon={Users} />
         <StatCard title="Eventos Próximos" value={mockEventos.length} icon={CalendarDays} variant="warning" />
@@ -103,7 +109,7 @@ const Dashboard = () => {
           Últimos Chamados
         </h2>
         <div className="rounded-xl border bg-card shadow-card divide-y">
-          {mockChamados.slice(0, 5).map(c => (
+          {chamados.slice(0, 5).map(c => (
             <TicketRow key={c.id} chamado={c} />
           ))}
         </div>

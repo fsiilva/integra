@@ -12,6 +12,7 @@ import {
   ChevronLeft,
   Menu,
   UserCog,
+  HandCoins,
 } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
@@ -21,6 +22,7 @@ const navItems = [
   { label: "Chamados", icon: Ticket, path: "/chamados", adminOnly: false },
   { label: "Documentos", icon: FolderOpen, path: "/documentos", adminOnly: false },
   { label: "Agenda", icon: Calendar, path: "/agenda", adminOnly: false },
+  { label: "Descontos", icon: HandCoins, path: "/descontos", adminOnly: false },
   { label: "Chat", icon: MessageSquare, path: "/chat", adminOnly: false },
   { label: "Equipe", icon: Users, path: "/equipe", adminOnly: false },
   { label: "Usuários", icon: UserCog, path: "/usuarios", adminOnly: true },
@@ -66,7 +68,9 @@ const AppSidebar = () => {
       {/* Navigation */}
       <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto">
         {navItems.filter(item => !item.adminOnly || user?.role === "admin").map((item) => {
-          const isActive = location.pathname === item.path;
+          const isActive = item.path === "/"
+            ? location.pathname === "/"
+            : location.pathname === item.path || location.pathname.startsWith(`${item.path}/`);
           return (
             <button
               key={item.path}

@@ -1,73 +1,126 @@
-# Welcome to your Lovable project
+# Integra+ Hub
 
-## Project info
+Intranet corporativa com autenticação, chamados, descontos, chat por setor e chat privado, usando React + Node + MySQL.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Stack
 
-## How can I edit this code?
+- Frontend: React, TypeScript, Vite, shadcn/ui, Tailwind CSS, React Query
+- Backend: Node.js, Express, MySQL (`mysql2`)
+- Banco: MySQL (Hostinger)
 
-There are several ways of editing your application.
+## Funcionalidades
 
-**Use Lovable**
+### Autenticação
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+- Login com validação de `email + senha` no backend.
+- Senhas armazenadas com hash (`bcryptjs`) na tabela `usuarios`.
+- Seed automático de usuários padrão (senha inicial `123456`) quando o banco estiver vazio.
 
-Changes made via Lovable will be committed automatically to this repo.
+### Usuários
 
-**Use your preferred IDE**
+- Listar usuários cadastrados (ativos).
+- Cadastrar usuário com senha obrigatória.
+- Editar dados do usuário e opcionalmente redefinir senha.
+- Excluir usuário (soft delete via campo `ativo`).
+- Tela protegida para perfil `admin`.
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+### Chamados
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+- Criar chamado.
+- Listar chamados com busca e filtro por status.
+- Visualizar detalhes de chamado.
+- Usuário do setor `TI` pode:
+  - `Atender` chamado (`aberto -> em_andamento`)
+  - `Encerrar` chamado (`em_andamento -> resolvido`)
+- Backend valida permissão e transição de status.
 
-Follow these steps:
+### Descontos
+
+- Cadastrar descontos.
+- Seleção de colaborador a partir dos usuários cadastrados.
+- Listagem de descontos:
+  - usuário comum: apenas os próprios descontos criados
+  - setor `RH`: todos os descontos
+- Editar e excluir descontos:
+  - usuário comum: apenas os próprios registros
+  - setor `RH`: todos os registros
+- Relatório por período (somente `RH`) com exportação em PDF.
+
+### Chat
+
+- Chat por canais (setores) com persistência no banco.
+- Chat privado entre usuários.
+- Indicador de mensagens privadas não lidas por usuário.
+- Mensagens marcadas como lidas ao abrir a conversa.
+
+## Estrutura principal
+
+- `src/` frontend React
+- `server/index.js` API Express
+- `server/schema.sql` schema completo do banco
+- `server/init-db.js` inicialização do schema no MySQL
+
+## Configuração
+
+### 1) Instalação
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+npm install
+```
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+### 2) Ambiente
 
-# Step 3: Install the necessary dependencies.
-npm i
+Crie `.env` na raiz com base em `.env.example`:
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```env
+VITE_API_URL=http://localhost:3001
+DB_HOST=srv1181.hstgr.io
+DB_PORT=3306
+DB_NAME=u802600129_integraplus
+DB_USER=u802600129_useradminroot
+DB_PASSWORD="SUA_SENHA"
+```
+
+### 3) Inicializar banco
+
+```sh
+npm run db:init
+```
+
+## Execução
+
+### Desenvolvimento (frontend + API)
+
+```sh
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Após subir:
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+- Frontend: `http://localhost:8080`
+- API health: `http://localhost:3001/health`
 
-**Use GitHub Codespaces**
+### Build
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+```sh
+npm run build
+```
 
-## What technologies are used for this project?
+## Scripts
 
-This project is built with:
+- `npm run dev` inicia API + frontend
+- `npm run dev:api` inicia apenas backend
+- `npm run dev:web` inicia apenas frontend
+- `npm run db:init` aplica schema no banco
+- `npm run build` gera build de produção
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## Permissões por setor/perfil
 
-## How can I deploy this project?
+- `admin`: gerência de usuários
+- `TI`: atendimento e encerramento de chamados
+- `RH`: visão completa de descontos + relatório por período
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+## Observações
 
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+- O frontend depende da API em `http://localhost:3001`.
+- Se aparecer `ERR_CONNECTION_REFUSED`, a API não está rodando.

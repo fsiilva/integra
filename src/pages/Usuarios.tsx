@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
-import { mockUsers, User, UserRole, Setor } from "@/lib/mock-data";
+import { User, UserRole, Setor } from "@/lib/mock-data";
+import { createUsuario, deleteUsuario, getUsuarios, updateUsuario } from "@/lib/api/usuarios";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,33 +41,87 @@ const roleLabels: Record<UserRole, string> = {
 };
 
 const setores: Setor[] = [
-  "Comercial", "Logística", "Financeiro", "RH", "Jurídico",
+  "Comercial", "Logistica", "Financeiro", "RH", "Juridico",
   "Compras", "Projetos", "Oficina", "TI", "Diretoria",
 ];
 
 const roles: UserRole[] = ["admin", "ti", "gestor", "colaborador"];
 
-const emptyForm = { nome: "", email: "", role: "" as UserRole, setor: "" as Setor, aniversario: "" };
+const emptyForm = {
+  nome: "",
+  email: "",
+  role: "" as UserRole,
+  setor: "" as Setor,
+  aniversario: "",
+  password: "",
+};
 
 const Usuarios = () => {
   const { user } = useAuth();
   const { toast } = useToast();
-  const [users, setUsers] = useState<User[]>([...mockUsers]);
+  const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [search, setSearch] = useState("");
 
-  // Only admin can access
+  const { data: users = [], isLoading } = useQuery({
+    queryKey: ["usuarios"],
+    queryFn: getUsuarios,
+  });
+
+  const createMutation = useMutation({
+    mutationFn: createUsuario,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["usuarios"] });
+      toast({ title: "Usuario cadastrado com sucesso." });
+      setDialogOpen(false);
+      setForm(emptyForm);
+    },
+    onError: (error: Error) => {
+      toast({ title: "Erro ao cadastrar usuario", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: (payload: { id: string; data: Parameters<typeof updateUsuario>[1] }) =>
+      updateUsuario(payload.id, payload.data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["usuarios"] });
+      toast({ title: "Usuario atualizado com sucesso." });
+      setDialogOpen(false);
+      setForm(emptyForm);
+      setEditingUser(null);
+    },
+    onError: (error: Error) => {
+      toast({ title: "Erro ao atualizar usuario", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: deleteUsuario,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["usuarios"] });
+      toast({ title: "Usuario removido." });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Erro ao remover usuario", description: error.message, variant: "destructive" });
+    },
+  });
+
   if (user?.role !== "admin") {
     return <Navigate to="/" replace />;
   }
 
-  const filtered = users.filter(
-    (u) =>
-      u.nome.toLowerCase().includes(search.toLowerCase()) ||
-      u.email.toLowerCase().includes(search.toLowerCase()) ||
-      u.setor.toLowerCase().includes(search.toLowerCase())
+  const filtered = useMemo(
+    () =>
+      users.filter(
+        (u) =>
+          u.nome.toLowerCase().includes(search.toLowerCase()) ||
+          u.email.toLowerCase().includes(search.toLowerCase()) ||
+          u.setor.toLowerCase().includes(search.toLowerCase())
+      ),
+    [search, users]
   );
 
   const openCreate = () => {
@@ -76,66 +132,79 @@ const Usuarios = () => {
 
   const openEdit = (u: User) => {
     setEditingUser(u);
-    setForm({ nome: u.nome, email: u.email, role: u.role, setor: u.setor, aniversario: u.aniversario });
+    setForm({
+      nome: u.nome,
+      email: u.email,
+      role: u.role,
+      setor: u.setor,
+      aniversario: u.aniversario,
+      password: "",
+    });
     setDialogOpen(true);
   };
 
   const handleSave = () => {
     if (!form.nome.trim() || !form.email.trim() || !form.role || !form.setor) {
-      toast({ title: "Preencha todos os campos obrigatórios", variant: "destructive" });
+      toast({ title: "Preencha todos os campos obrigatorios", variant: "destructive" });
       return;
     }
 
     if (editingUser) {
-      setUsers((prev) =>
-        prev.map((u) => (u.id === editingUser.id ? { ...u, ...form } : u))
-      );
-      toast({ title: "Usuário atualizado com sucesso!" });
-    } else {
-      const newUser: User = {
-        id: String(Date.now()),
-        nome: form.nome.trim(),
-        email: form.email.trim(),
-        role: form.role,
-        setor: form.setor,
-        aniversario: form.aniversario || "01-01",
-      };
-      setUsers((prev) => [...prev, newUser]);
-      toast({ title: "Usuário cadastrado com sucesso!" });
+      updateMutation.mutate({
+        id: editingUser.id,
+        data: {
+          nome: form.nome,
+          email: form.email,
+          role: form.role,
+          setor: form.setor,
+          aniversario: form.aniversario || "01-01",
+          password: form.password || undefined,
+        },
+      });
+      return;
     }
 
-    setDialogOpen(false);
-    setForm(emptyForm);
-    setEditingUser(null);
+    if (!form.password.trim()) {
+      toast({ title: "Informe a senha para o novo usuario", variant: "destructive" });
+      return;
+    }
+
+    createMutation.mutate({
+      nome: form.nome,
+      email: form.email,
+      role: form.role,
+      setor: form.setor,
+      aniversario: form.aniversario || "01-01",
+      password: form.password,
+    });
   };
 
   const handleDelete = (id: string) => {
     if (id === user?.id) {
-      toast({ title: "Você não pode excluir seu próprio usuário", variant: "destructive" });
+      toast({ title: "Voce nao pode excluir seu proprio usuario", variant: "destructive" });
       return;
     }
-    setUsers((prev) => prev.filter((u) => u.id !== id));
-    toast({ title: "Usuário removido" });
+    deleteMutation.mutate(id);
   };
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-display font-bold text-foreground">Gerenciar Usuários</h1>
-          <p className="text-muted-foreground text-sm mt-1">Cadastre e gerencie os usuários do sistema</p>
+          <h1 className="text-2xl font-display font-bold text-foreground">Gerenciar Usuarios</h1>
+          <p className="text-muted-foreground text-sm mt-1">Cadastre e gerencie os usuarios do sistema</p>
         </div>
 
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
             <Button onClick={openCreate} className="gap-2">
               <UserPlus className="h-4 w-4" />
-              Novo Usuário
+              Novo Usuario
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle>{editingUser ? "Editar Usuário" : "Cadastrar Usuário"}</DialogTitle>
+              <DialogTitle>{editingUser ? "Editar Usuario" : "Cadastrar Usuario"}</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 pt-2">
               <div className="space-y-2">
@@ -186,12 +255,21 @@ const Usuarios = () => {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label>Aniversário (MM-DD)</Label>
+                <Label>Aniversario (MM-DD)</Label>
                 <Input
                   value={form.aniversario}
                   onChange={(e) => setForm({ ...form, aniversario: e.target.value })}
                   placeholder="Ex: 03-15"
                   maxLength={5}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>{editingUser ? "Nova senha (opcional)" : "Senha *"}</Label>
+                <Input
+                  type="password"
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  placeholder={editingUser ? "Preencha para alterar a senha" : "Digite a senha"}
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">
@@ -203,7 +281,6 @@ const Usuarios = () => {
         </Dialog>
       </div>
 
-      {/* Search */}
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
@@ -214,57 +291,64 @@ const Usuarios = () => {
         />
       </div>
 
-      {/* Table */}
       <div className="rounded-xl border bg-card shadow-card overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Usuário</TableHead>
+              <TableHead>Usuario</TableHead>
               <TableHead>E-mail</TableHead>
               <TableHead>Setor</TableHead>
               <TableHead>Perfil</TableHead>
-              <TableHead className="text-right">Ações</TableHead>
+              <TableHead className="text-right">Acoes</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filtered.map((u) => (
-              <TableRow key={u.id}>
-                <TableCell>
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full gradient-hero flex items-center justify-center flex-shrink-0">
-                      <span className="text-xs font-bold text-primary-foreground">
-                        {u.nome.split(" ").map((n) => n[0]).join("").slice(0, 2)}
-                      </span>
-                    </div>
-                    <span className="font-medium text-foreground">{u.nome}</span>
-                  </div>
-                </TableCell>
-                <TableCell className="text-muted-foreground">{u.email}</TableCell>
-                <TableCell><Badge variant="secondary" className="text-xs">{u.setor}</Badge></TableCell>
-                <TableCell><Badge variant="outline" className="text-xs">{roleLabels[u.role]}</Badge></TableCell>
-                <TableCell className="text-right">
-                  <div className="flex justify-end gap-1">
-                    <Button variant="ghost" size="icon" onClick={() => openEdit(u)} title="Editar">
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleDelete(u.id)}
-                      title="Excluir"
-                      disabled={u.id === user?.id}
-                      className="hover:text-destructive"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
-            {filtered.length === 0 && (
+            {isLoading ? (
               <TableRow>
                 <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
-                  Nenhum usuário encontrado
+                  Carregando usuarios...
+                </TableCell>
+              </TableRow>
+            ) : (
+              filtered.map((u) => (
+                <TableRow key={u.id}>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-full gradient-hero flex items-center justify-center flex-shrink-0">
+                        <span className="text-xs font-bold text-primary-foreground">
+                          {u.nome.split(" ").map((n) => n[0]).join("").slice(0, 2)}
+                        </span>
+                      </div>
+                      <span className="font-medium text-foreground">{u.nome}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">{u.email}</TableCell>
+                  <TableCell><Badge variant="secondary" className="text-xs">{u.setor}</Badge></TableCell>
+                  <TableCell><Badge variant="outline" className="text-xs">{roleLabels[u.role]}</Badge></TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex justify-end gap-1">
+                      <Button variant="ghost" size="icon" onClick={() => openEdit(u)} title="Editar">
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleDelete(u.id)}
+                        title="Excluir"
+                        disabled={u.id === user?.id}
+                        className="hover:text-destructive"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+            {!isLoading && filtered.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
+                  Nenhum usuario encontrado
                 </TableCell>
               </TableRow>
             )}
@@ -272,7 +356,7 @@ const Usuarios = () => {
         </Table>
       </div>
 
-      <p className="text-xs text-muted-foreground">Total: {filtered.length} usuário(s)</p>
+      <p className="text-xs text-muted-foreground">Total: {filtered.length} usuario(s)</p>
     </div>
   );
 };

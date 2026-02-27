@@ -8,23 +8,23 @@ import { Lock, Mail, ArrowRight } from "lucide-react";
 
 const Login = () => {
   const [email, setEmail] = useState("carlos@integra.com");
-  const [password, setPassword] = useState("admin123");
+  const [password, setPassword] = useState("123456");
   const [error, setError] = useState("");
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (login(email, password)) {
+    const success = await login(email, password);
+    if (success) {
       navigate("/");
     } else {
-      setError("Credenciais inválidas");
+      setError("Credenciais invalidas");
     }
   };
 
   return (
     <div className="min-h-screen flex">
-      {/* Left panel */}
       <div className="hidden lg:flex lg:w-1/2 gradient-hero items-center justify-center relative overflow-hidden">
         <div className="absolute inset-0 opacity-10">
           {Array.from({ length: 6 }).map((_, i) => (
@@ -47,16 +47,13 @@ const Login = () => {
               <span className="text-2xl font-display font-bold text-primary-foreground">I+</span>
             </div>
           </div>
-          <h1 className="text-5xl font-display font-bold text-primary-foreground mb-4">
-            Integra+
-          </h1>
+          <h1 className="text-5xl font-display font-bold text-primary-foreground mb-4">Integra+</h1>
           <p className="text-xl text-primary-foreground/80 max-w-md">
             Sua intranet corporativa. Conectando equipes, simplificando processos.
           </p>
         </div>
       </div>
 
-      {/* Right panel */}
       <div className="flex-1 flex items-center justify-center p-8 bg-background">
         <div className="w-full max-w-md animate-fade-in">
           <div className="lg:hidden text-center mb-10">
@@ -69,12 +66,8 @@ const Login = () => {
           </div>
 
           <div className="mb-8">
-            <h2 className="text-2xl font-display font-bold text-foreground mb-2">
-              Bem-vindo de volta
-            </h2>
-            <p className="text-muted-foreground">
-              Acesse sua conta para continuar
-            </p>
+            <h2 className="text-2xl font-display font-bold text-foreground mb-2">Bem-vindo de volta</h2>
+            <p className="text-muted-foreground">Acesse sua conta para continuar</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
@@ -103,14 +96,12 @@ const Login = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="pl-10 h-11"
-                  placeholder="••••••••"
+                  placeholder="********"
                 />
               </div>
             </div>
 
-            {error && (
-              <p className="text-sm text-destructive">{error}</p>
-            )}
+            {error && <p className="text-sm text-destructive">{error}</p>}
 
             <Button type="submit" className="w-full h-11 gradient-hero text-primary-foreground font-semibold gap-2">
               Entrar
@@ -119,7 +110,7 @@ const Login = () => {
           </form>
 
           <p className="mt-8 text-center text-xs text-muted-foreground">
-            Integra+ © 2026 — Todos os direitos reservados
+            Integra+ © 2026 - Todos os direitos reservados
           </p>
         </div>
       </div>
