@@ -11,18 +11,20 @@ import {
   LogOut,
   ChevronLeft,
   Menu,
+  UserCog,
 } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
-  { label: "Dashboard", icon: LayoutDashboard, path: "/" },
-  { label: "Chamados", icon: Ticket, path: "/chamados" },
-  { label: "Documentos", icon: FolderOpen, path: "/documentos" },
-  { label: "Agenda", icon: Calendar, path: "/agenda" },
-  { label: "Chat", icon: MessageSquare, path: "/chat" },
-  { label: "Equipe", icon: Users, path: "/equipe" },
-  { label: "Configurações", icon: Settings, path: "/configuracoes" },
+  { label: "Dashboard", icon: LayoutDashboard, path: "/", adminOnly: false },
+  { label: "Chamados", icon: Ticket, path: "/chamados", adminOnly: false },
+  { label: "Documentos", icon: FolderOpen, path: "/documentos", adminOnly: false },
+  { label: "Agenda", icon: Calendar, path: "/agenda", adminOnly: false },
+  { label: "Chat", icon: MessageSquare, path: "/chat", adminOnly: false },
+  { label: "Equipe", icon: Users, path: "/equipe", adminOnly: false },
+  { label: "Usuários", icon: UserCog, path: "/usuarios", adminOnly: true },
+  { label: "Configurações", icon: Settings, path: "/configuracoes", adminOnly: false },
 ];
 
 const AppSidebar = () => {
@@ -63,7 +65,7 @@ const AppSidebar = () => {
 
       {/* Navigation */}
       <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto">
-        {navItems.map((item) => {
+        {navItems.filter(item => !item.adminOnly || user?.role === "admin").map((item) => {
           const isActive = location.pathname === item.path;
           return (
             <button
