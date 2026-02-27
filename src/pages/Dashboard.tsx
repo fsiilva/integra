@@ -1,12 +1,16 @@
+import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { mockComunicados, mockChamados, mockUsers, mockEventos } from "@/lib/mock-data";
+import { mockComunicados, mockChamados, mockUsers, mockEventos, Comunicado } from "@/lib/mock-data";
 import StatCard from "@/components/dashboard/StatCard";
 import AnnouncementCard from "@/components/dashboard/AnnouncementCard";
 import TicketRow from "@/components/dashboard/TicketRow";
-import { Ticket, Users, Megaphone, CalendarDays, Cake, Clock } from "lucide-react";
+import { Ticket, Users, Megaphone, CalendarDays, Cake, Clock, Pin } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
 
 const Dashboard = () => {
   const { user } = useAuth();
+  const [selected, setSelected] = useState<Comunicado | null>(null);
   const month = "02";
   const aniversariantes = mockUsers.filter(u => u.aniversario.startsWith(month));
   const chamadosAbertos = mockChamados.filter(c => c.status !== "resolvido").length;
@@ -38,7 +42,7 @@ const Dashboard = () => {
           </h2>
           <div className="space-y-3">
             {mockComunicados.map(c => (
-              <AnnouncementCard key={c.id} comunicado={c} />
+              <AnnouncementCard key={c.id} comunicado={c} onClick={() => setSelected(c)} />
             ))}
           </div>
         </div>
@@ -104,6 +108,28 @@ const Dashboard = () => {
           ))}
         </div>
       </div>
+      {/* Dialog Comunicado */}
+      <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <div className="flex items-center gap-2">
+              {selected?.fixado && <Pin className="h-4 w-4 text-primary" />}
+              <DialogTitle className="text-lg">{selected?.titulo}</DialogTitle>
+            </div>
+            <div className="flex items-center gap-2 pt-1">
+              <Badge variant="secondary">{selected?.setor}</Badge>
+              <span className="text-xs text-muted-foreground">{selected?.data}</span>
+            </div>
+            <DialogDescription className="sr-only">Detalhes do comunicado</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 pt-2">
+            <p className="text-sm text-foreground leading-relaxed">{selected?.conteudo}</p>
+            <div className="border-t pt-3">
+              <span className="text-xs text-muted-foreground">Publicado por <strong className="text-foreground">{selected?.autor}</strong></span>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
