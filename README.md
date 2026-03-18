@@ -124,3 +124,9 @@ npm run build
 
 - O frontend depende da API em `http://localhost:3001`.
 - Se aparecer `ERR_CONNECTION_REFUSED`, a API não está rodando.
+
+## Migrations versionadas
+
+- `npm run db:migrate`: aplica migrations pendentes
+- `npm run db:migrate:status`: mostra aplicadas e pendentes
+- `npm run db:migrate:baseline`: marca pendentes como aplicadas sem executar SQL (usar uma vez em banco ja existente)

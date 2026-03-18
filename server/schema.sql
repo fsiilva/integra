@@ -129,15 +129,15 @@ CREATE TABLE IF NOT EXISTS descontos (
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE INDEX IF NOT EXISTS idx_chamados_status ON chamados(status);
-CREATE INDEX IF NOT EXISTS idx_chamados_prioridade ON chamados(prioridade);
-CREATE INDEX IF NOT EXISTS idx_chamados_data_criacao ON chamados(data_criacao);
-CREATE INDEX IF NOT EXISTS idx_eventos_data_evento ON eventos(data_evento);
-CREATE INDEX IF NOT EXISTS idx_comunicados_data_publicacao ON comunicados(data_publicacao);
-CREATE INDEX IF NOT EXISTS idx_documentos_setor ON documentos(setor);
-CREATE INDEX IF NOT EXISTS idx_chat_mensagens_enviado_em ON chat_mensagens(enviado_em);
-CREATE INDEX IF NOT EXISTS idx_chat_mensagens_canal ON chat_mensagens(canal_id);
-CREATE INDEX IF NOT EXISTS idx_chat_privada_autor_dest ON chat_mensagens_privadas(autor_id, destinatario_id);
-CREATE INDEX IF NOT EXISTS idx_chat_privada_enviado_em ON chat_mensagens_privadas(enviado_em);
-CREATE INDEX IF NOT EXISTS idx_descontos_referencia ON descontos(referencia);
-CREATE INDEX IF NOT EXISTS idx_descontos_criado_por_email ON descontos(criado_por_email);
+CREATE INDEX idx_chamados_status ON chamados(status);
+CREATE INDEX idx_chamados_prioridade ON chamados(prioridade);
+CREATE INDEX idx_chamados_data_criacao ON chamados(data_criacao);
+CREATE INDEX idx_eventos_data_evento ON eventos(data_evento);
+CREATE INDEX idx_comunicados_data_publicacao ON comunicados(data_publicacao);
+CREATE INDEX idx_documentos_setor ON documentos(setor);
+CREATE INDEX idx_chat_mensagens_enviado_em ON chat_mensagens(enviado_em);
+CREATE INDEX idx_chat_mensagens_canal ON chat_mensagens(canal_id);
+CREATE INDEX idx_chat_privada_autor_dest ON chat_mensagens_privadas(autor_id, destinatario_id);
+CREATE INDEX idx_chat_privada_enviado_em ON chat_mensagens_privadas(enviado_em);
+CREATE INDEX idx_descontos_referencia ON descontos(referencia);
+CREATE INDEX idx_descontos_criado_por_email ON descontos(criado_por_email);

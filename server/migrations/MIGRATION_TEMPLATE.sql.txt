@@ -1,0 +1,36 @@
+﻿-- Example migration template (copy to a new .sql file when needed)
+-- Naming pattern: YYYYMMDD_NNN_description.sql
+
+-- Add a column only if it does not exist
+SET @has_col := (
+  SELECT COUNT(*)
+  FROM INFORMATION_SCHEMA.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'usuarios'
+    AND COLUMN_NAME = 'last_login_at'
+);
+SET @sql := IF(
+  @has_col = 0,
+  'ALTER TABLE usuarios ADD COLUMN last_login_at DATETIME NULL AFTER updated_at',
+  'SELECT ''column usuarios.last_login_at already exists'''
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+-- Add an index only if it does not exist
+SET @has_idx := (
+  SELECT COUNT(*)
+  FROM INFORMATION_SCHEMA.STATISTICS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'usuarios'
+    AND INDEX_NAME = 'idx_usuarios_last_login_at'
+);
+SET @sql := IF(
+  @has_idx = 0,
+  'CREATE INDEX idx_usuarios_last_login_at ON usuarios(last_login_at)',
+  'SELECT ''index idx_usuarios_last_login_at already exists'''
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;

@@ -1,6 +1,6 @@
 import type { User } from "@/lib/mock-data";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
+const API_URL = import.meta.env.PROD ? (import.meta.env.VITE_API_URL || "") : (import.meta.env.VITE_API_URL || "http://localhost:3001");
 
 export const loginApi = async (email: string, password: string): Promise<User> => {
   const response = await fetch(`${API_URL}/api/auth/login`, {
